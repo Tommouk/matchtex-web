@@ -1,0 +1,3083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatchTex Angling</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base:      #1e1e1e;
+      --bg-surface:   #272727;
+      --bg-elevated:  #303030;
+      --bg-floating:  #3a3a3a;
+      --accent:       #6b9e6b;
+      --accent-dim:   #4a7a4a;
+      --accent-glow:  rgba(107,158,107,0.18);
+      --text-primary: #ede8df;
+      --text-muted:   #8a8a8a;
+      --text-faint:   #555;
+      --border:       rgba(255,255,255,0.07);
+      --border-accent:rgba(107,158,107,0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* SVG grain texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* Radial bg gradients */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(107,158,107,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 100%, rgba(107,158,107,0.05) 0%, transparent 60%);
+    }
+
+    /* Everything above texture */
+    header, nav, main, footer, .above { position: relative; z-index: 1; }
+
+    /* ── HEADER ─────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(180deg, #111 0%, var(--bg-base) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .logo-img {
+      height: 54px;
+      width: auto;
+      filter: brightness(0.95) contrast(1.1);
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .logo-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.75rem;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+
+    .logo-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 0.1rem;
+    }
+
+    .header-tagline {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    @media (min-width: 768px) { .header-tagline { display: block; } }
+
+    /* ── NAV RIBBON ─────────────────────────────────────────── */
+    nav {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4), 0 1px 0 rgba(107,158,107,0.12);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-inner::-webkit-scrollbar { display: none; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.95rem 1.3rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s cubic-bezier(0.34,1.56,0.64,1),
+                  border-color 0.2s ease,
+                  background 0.2s ease;
+      user-select: none;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      color: var(--text-primary);
+      background: rgba(255,255,255,0.04);
+      border-bottom-color: var(--accent);
+    }
+
+    .nav-item:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .nav-item:active {
+      background: rgba(107,158,107,0.1);
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    /* ── HERO ───────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 5rem 2rem;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('brand_assets/matchtex%20logo.jpg') center/cover no-repeat;
+      filter: blur(2px) brightness(0.75);
+      transform: scale(1.02);
+    }
+
+    /* Vignette edge fade */
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 85% 75% at 50% 50%, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%);
+    }
+
+    /* Bottom fade into page */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      height: 110px;
+      background: linear-gradient(to top, var(--bg-base), transparent);
+    }
+
+    .hero-logo {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-logo img {
+      width: min(380px, 68%);
+      height: auto;
+      filter: drop-shadow(0 4px 24px rgba(0,0,0,0.6));
+    }
+
+
+    /* ── SECTION CARDS ──────────────────────────────────────── */
+    .cards-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.4rem;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-desc {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-bottom: 3rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1),
+                  box-shadow 0.22s ease,
+                  border-color 0.22s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-accent);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px var(--border-accent), 0 4px 12px rgba(107,158,107,0.15);
+    }
+
+    .card:active { transform: translateY(-1px); }
+
+    .card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .card-img {
+      position: relative;
+      height: 180px;
+      overflow: hidden;
+    }
+
+    .card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+      filter: grayscale(20%) brightness(0.85);
+    }
+
+    .card:hover .card-img img {
+      transform: scale(1.04);
+    }
+
+    .card-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.1) 50%, transparent 100%);
+    }
+
+    .card-img-color {
+      position: absolute;
+      inset: 0;
+      background: rgba(107,158,107,0.12);
+      mix-blend-mode: multiply;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 0.8rem;
+      left: 0.8rem;
+      background: var(--accent-dim);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+    }
+
+    .card-body {
+      padding: 1.4rem 1.5rem 1.6rem;
+    }
+
+    .card-icon {
+      font-size: 1.4rem;
+      margin-bottom: 0.7rem;
+      opacity: 0.8;
+    }
+
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      transition: gap 0.2s cubic-bezier(0.34,1.56,0.64,1), opacity 0.2s ease;
+    }
+
+    .card:hover .card-link { gap: 0.6rem; }
+
+    /* ── STATS STRIP ────────────────────────────────────────── */
+    .stats-strip {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 2rem;
+    }
+
+    .stats-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: var(--accent);
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    /* ── MATCH CALENDAR ─────────────────────────────────────── */
+    .upcoming-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    .calendar-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .cal-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      user-select: none;
+    }
+    .cal-toggle:hover { color: var(--text-primary); border-color: var(--border-accent); }
+    .cal-toggle.active { color: var(--accent); border-color: var(--border-accent); background: rgba(107,158,107,0.08); }
+    .cal-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .cal-refresh {
+      margin-left: auto;
+      font-size: 0.7rem;
+      color: var(--text-faint);
+      letter-spacing: 0.08em;
+    }
+
+    .upcoming-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    /* Column header row */
+    .cal-header {
+      display: grid;
+      grid-template-columns: 80px 1fr 80px 70px 80px 80px 80px 70px;
+      gap: 1rem;
+      padding: 0.5rem 1.2rem;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .match-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 80px 1fr 80px 70px 80px 80px 80px 70px;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1.2rem;
+      transition: border-color 0.2s ease,
+                  background 0.2s ease,
+                  transform 0.18s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .match-row:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-elevated);
+      transform: translateX(3px);
+    }
+
+    .match-row.past {
+      opacity: 0.45;
+    }
+    .match-row.past:hover { opacity: 0.7; }
+
+    .match-row.today {
+      border-color: var(--accent);
+      background: rgba(107,158,107,0.06);
+    }
+
+    .match-date {
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .match-date-day {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.7rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .match-row.past .match-date-day { color: var(--text-muted); }
+
+    .match-date-month {
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .match-date-year {
+      font-size: 0.58rem;
+      color: var(--text-faint);
+      letter-spacing: 0.1em;
+    }
+
+    .match-info-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.15rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .match-info-venue {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.15rem;
+    }
+
+    .pegs-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .match-cell {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .match-cell-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 0.1rem;
+    }
+
+    .match-status {
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.55rem;
+      white-space: nowrap;
+    }
+    .match-status.upcoming { background: rgba(107,158,107,0.12); color: var(--accent); border: 1px solid var(--border-accent); }
+    .match-status.today    { background: var(--accent); color: #fff; }
+    .match-status.past     { background: rgba(255,255,255,0.04); color: var(--text-faint); border: 1px solid var(--border); }
+
+    /* Loading / error states */
+    .cal-state {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .cal-state.error { color: #e07070; border-color: rgba(224,112,112,0.3); }
+
+    .cal-spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 0.6rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Mobile: stack columns */
+    @media (max-width: 900px) {
+      .cal-header { display: none; }
+      .match-row {
+        grid-template-columns: 70px 1fr;
+        grid-template-rows: auto auto;
+      }
+      .match-row .match-cell,
+      .match-row .match-status { grid-column: 2; }
+    }
+
+    /* ── FOOTER ─────────────────────────────────────────────── */
+    footer {
+      background: #111;
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem 2rem;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .footer-brand-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .footer-brand-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .footer-tagline {
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-top: 0.8rem;
+      max-width: 320px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      text-align: right;
+    }
+
+    .footer-link {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+    .footer-link:hover { color: var(--accent); }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 2rem auto 0;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .footer-copy {
+      font-size: 0.72rem;
+      color: var(--text-faint);
+    }
+
+    /* ── MATCH ADMIN / DRAW VIEW MODALS ─────────────────────── */
+    #matchAdminOverlay, #drawViewOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(4px);
+      z-index: 1002;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    #matchAdminModal, #drawViewModal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .draw-modal-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      margin-bottom: 0.2rem;
+    }
+
+    .draw-modal-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Peg grid */
+    .peg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .peg-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .peg-label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .peg-label.reserve { color: rgba(224,112,112,0.7); }
+
+    .peg-input {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      padding: 0.5rem 0.7rem;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.18s ease;
+    }
+    .peg-input:focus { border-color: var(--border-accent); }
+    .peg-input.reserve:focus { border-color: rgba(224,112,112,0.4); }
+
+    .peg-section-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 1.2rem 0 0.7rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Public draw list */
+    .draw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .draw-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.8rem;
+    }
+
+    .draw-peg-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      min-width: 28px;
+      letter-spacing: 0.04em;
+    }
+
+    .draw-peg-num.reserve { color: #e07070; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; min-width: 50px; }
+
+    .draw-angler-name {
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    .draw-empty {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 2rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    /* ── ADMIN MODAL ─────────────────────────────────────────── */
+    #adminOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      z-index: 1001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    #adminModal {
+      background: var(--bg-surface);
+      border: 1px solid rgba(224,112,112,0.25);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(224,112,112,0.1);
+      width: 100%;
+      max-width: 380px;
+      padding: 2rem;
+      position: relative;
+    }
+
+    /* Admin indicator in header */
+    .admin-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: #e07070;
+    }
+    .admin-pill strong { font-weight: 700; }
+    .admin-pill button {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: none;
+      border: 1px solid rgba(224,112,112,0.3);
+      color: #e07070;
+      padding: 0.2rem 0.5rem;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .admin-pill button:hover { background: rgba(224,112,112,0.1); }
+
+    /* Match Admin button on calendar rows */
+    .match-admin-btn {
+      font-size: 0.55rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.45rem;
+      background: rgba(224,112,112,0.1);
+      border: 1px solid rgba(224,112,112,0.35);
+      color: #e07070;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, transform 0.18s cubic-bezier(0.34,1.56,0.64,1);
+      display: none; /* hidden until admin logged in */
+    }
+    .match-admin-btn:hover { background: rgba(224,112,112,0.2); transform: translateY(-1px); }
+    body.admin-mode .match-admin-btn { display: inline-block; }
+
+    /* ── DIVIDER ────────────────────────────────────────────── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── AUTH HEADER BUTTONS ─────────────────────────────────── */
+    .auth-header-btn {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.5rem 1.1rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease,
+                  transform 0.18s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .auth-header-btn:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+    .auth-header-btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .auth-header-btn.accent:hover { background: #7ab87a; border-color: #7ab87a; transform: translateY(-1px); }
+    .auth-header-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Logged-in state */
+    .member-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .member-pill strong { color: var(--accent); }
+    .member-pill button {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-faint);
+      padding: 0.2rem 0.5rem;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .member-pill button:hover { color: var(--text-muted); border-color: rgba(255,255,255,0.2); }
+
+    /* ── MODAL ───────────────────────────────────────────────── */
+    #authOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    #authModal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.7), 0 4px 16px rgba(0,0,0,0.5);
+      width: 100%;
+      max-width: 460px;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.8rem; right: 0.9rem;
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.18s ease;
+    }
+    .modal-close:hover { color: var(--text-primary); }
+
+    .modal-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 1.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-tab {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.6rem 1.2rem;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-faint);
+      cursor: pointer;
+      margin-bottom: -1px;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .modal-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .modal-tab:hover:not(.active) { color: var(--text-muted); }
+
+    .modal-intro {
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .form-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .req { color: var(--accent); }
+
+    .form-optional {
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text-faint);
+      font-size: 0.68rem;
+    }
+
+    .form-input {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      padding: 0.65rem 0.85rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      width: 100%;
+    }
+    .form-input:focus { border-color: var(--border-accent); box-shadow: 0 0 0 3px rgba(107,158,107,0.1); }
+    .form-input::placeholder { color: var(--text-faint); }
+
+    .form-msg {
+      font-size: 0.8rem;
+      line-height: 1.5;
+      padding: 0.6rem 0.8rem;
+      margin-bottom: 0.8rem;
+      display: none;
+    }
+    .form-msg.error { background: rgba(224,112,112,0.1); border: 1px solid rgba(224,112,112,0.3); color: #e07070; display: block; }
+    .form-msg.success { background: rgba(107,158,107,0.1); border: 1px solid var(--border-accent); color: var(--accent); display: block; }
+
+    .form-submit {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s cubic-bezier(0.34,1.56,0.64,1);
+      margin-top: 0.4rem;
+    }
+    .form-submit:hover { background: #7ab87a; transform: translateY(-1px); }
+    .form-submit:active { transform: translateY(0); }
+    .form-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── VENUE SCROLLER ─────────────────────────────────────── */
+    .venue-scroller-section {
+      padding: 3.5rem 2rem 4rem;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .venue-scroller-intro {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 2.4rem;
+    }
+
+    .venue-scroller-intro p {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    .venue-scroller-intro strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .venue-track-wrap {
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+    }
+
+    .venue-track {
+      display: flex;
+      gap: 3rem;
+      align-items: center;
+      animation: venueScroll 28s linear infinite;
+      width: max-content;
+    }
+
+    .venue-track:hover { animation-play-state: paused; }
+
+    @keyframes venueScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .venue-logo {
+      height: 80px;
+      width: auto;
+      max-width: 200px;
+      object-fit: contain;
+      filter: brightness(0.85) grayscale(20%);
+      transition: filter 0.3s ease, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      flex-shrink: 0;
+    }
+
+    .venue-logo:hover {
+      filter: brightness(1) grayscale(0%);
+      transform: scale(1.06);
+    }
+
+    /* ── MATCH DAY TRUMP CARDS ──────────────────────────────── */
+    .matchday-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 5rem 2rem 3rem;
+    }
+
+    .matchday-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .trump-card {
+      width: 260px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-accent);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.55), 0 0 0 1px var(--border-accent), 0 4px 20px rgba(107,158,107,0.18);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .trump-card-header {
+      background: linear-gradient(145deg, #3a6b3a 0%, var(--accent) 55%, #8bcf8b 100%);
+      padding: 1.4rem 1.3rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .trump-card-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.07;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    .trump-card-header::after {
+      content: '';
+      position: absolute;
+      bottom: -20px; right: -20px;
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+
+    .trump-card-badge {
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .trump-card-code {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.2rem;
+      letter-spacing: 0.04em;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.35);
+      position: relative;
+      z-index: 1;
+    }
+
+    .trump-card-venue-short {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.8);
+      margin-top: 0.35rem;
+      font-weight: 500;
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trump-card-body {
+      padding: 0.8rem 1.2rem;
+      flex: 1;
+    }
+
+    .trump-stat {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .trump-stat:last-child { border-bottom: none; }
+
+    .trump-stat-label {
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      min-width: 62px;
+      padding-top: 0.1rem;
+      flex-shrink: 0;
+    }
+
+    .trump-stat-value {
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .trump-card-footer {
+      padding: 0.8rem 1.2rem 1.2rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .trump-enter-btn {
+      flex: 1;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.7rem;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .trump-enter-btn:hover { background: #7ab87a; transform: translateY(-1px); }
+    .trump-enter-btn:active { transform: translateY(0); }
+
+    .trump-admin-btn {
+      background: rgba(224,112,112,0.1);
+      border: 1px solid rgba(224,112,112,0.35);
+      color: #e07070;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.7rem 0.85rem;
+      cursor: pointer;
+      display: none;
+      transition: background 0.18s ease, transform 0.18s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .trump-admin-btn:hover { background: rgba(224,112,112,0.2); transform: translateY(-1px); }
+    body.admin-mode .trump-admin-btn { display: block; }
+
+    /* ── RESULTS ADMIN MODAL ────────────────────────────────── */
+    #resultsAdminOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(4px);
+      z-index: 1003;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    #resultsAdminModal {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+      width: 100%;
+      max-width: 1140px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+    }
+
+    /* ── ROSETTES ───────────────────────────────────────────── */
+    .rosette {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .rosette.gold   { background: #FFD700; color: #6b4c00; box-shadow: 0 2px 8px rgba(255,215,0,0.45); }
+    .rosette.silver { background: #C0C0C0; color: #3a3a3a; box-shadow: 0 2px 8px rgba(192,192,192,0.4); }
+    .rosette.bronze { background: #CD7F32; color: #fff;    box-shadow: 0 2px 8px rgba(205,127,50,0.4); }
+    .rosette.placed { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* ── RESULTS TABLE ──────────────────────────────────────── */
+    .results-scroll { overflow-x: auto; }
+
+    .results-table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 960px;
+      font-size: 0.78rem;
+    }
+
+    .results-table th {
+      padding: 0.4rem 0.35rem;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+      background: var(--bg-surface);
+    }
+
+    .results-table th.rt-name-h { text-align: left; padding-left: 0.6rem; }
+
+    .results-table td {
+      padding: 0.3rem 0.2rem;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .rt-section-row td {
+      padding: 0.6rem 0.5rem 0.25rem;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--bg-elevated);
+      text-align: left;
+    }
+
+    .rt-pos-cell { width: 34px; }
+    .rt-peg-cell {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      width: 36px;
+    }
+    .rt-name-cell {
+      text-align: left;
+      padding-left: 0.6rem;
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rt-total-lb { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; color: var(--accent); white-space: nowrap; padding: 0 0.25rem; }
+    .rt-total-oz { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; color: var(--text-muted); white-space: nowrap; padding: 0 0.25rem; }
+
+    .rt-input {
+      width: 44px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      padding: 0.32rem 0.25rem;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    .rt-input::-webkit-outer-spin-button,
+    .rt-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .rt-input:focus { border-color: var(--border-accent); }
+
+    /* ── PODIUM ─────────────────────────────────────────────── */
+    .podium-strip {
+      margin-top: 2rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--border);
+    }
+    .podium-title {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .podium-places {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .podium-place {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.7rem 1rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .podium-place.p1 { border-color: rgba(255,215,0,0.4); background: rgba(255,215,0,0.06); }
+    .podium-place.p2 { border-color: rgba(192,192,192,0.3); background: rgba(192,192,192,0.04); }
+    .podium-place.p3 { border-color: rgba(205,127,50,0.3); background: rgba(205,127,50,0.04); }
+    .podium-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      min-width: 72px;
+    }
+    .podium-place.p1 .podium-label { color: #FFD700; }
+    .podium-place.p2 .podium-label { color: #C0C0C0; }
+    .podium-place.p3 .podium-label { color: #CD7F32; }
+    .podium-name {
+      font-size: 1rem;
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+    }
+    .podium-weight {
+      margin-left: auto;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ── PUBLIC RESULTS ROW ─────────────────────────────────── */
+    .pub-result-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.8rem;
+      margin-bottom: 0.3rem;
+    }
+    .pub-peg {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      min-width: 28px;
+    }
+    .pub-name { font-size: 0.85rem; color: var(--text-primary); flex: 1; }
+    .pub-weight { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+
+    /* Vertical separator before each net group and before total */
+    .results-table td.net-sep,
+    .results-table th.net-sep {
+      border-left: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn-nav {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn-nav:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+    .btn-nav.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-nav.accent:hover { background: #7ab87a; }
+    .btn-nav:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <!-- ── HEADER ─────────────────────────────────────────────── -->
+  <header>
+    <div class="logo-wrap">
+      <img src="brand_assets/matchtex%20logo.jpg" alt="MatchTex Angling" class="logo-img" />
+      <div class="logo-text">
+        <span class="logo-name">MatchTex</span>
+        <span class="logo-sub">Angling</span>
+      </div>
+    </div>
+    <span class="header-tagline">Competitive Angling &mdash; Organised &amp; Recorded</span>
+    <div id="memberBtn" style="display:flex;align-items:center;">
+      <button class="auth-header-btn accent" onclick="openModal('login')">Sign In / Register</button>
+    </div>
+  </header>
+
+  <!-- ── NAV RIBBON ─────────────────────────────────────────── -->
+  <nav aria-label="Main navigation">
+    <div class="nav-inner">
+      <a class="nav-item active" onclick="showPage('home')" aria-label="Home">
+        <span class="nav-icon">🏠</span> Home
+      </a>
+      <a class="nav-item" onclick="showPage('calendar')" aria-label="Match Calendar">
+        <span class="nav-icon">📅</span> Match Calendar
+      </a>
+      <a class="nav-item" onclick="showPage('results')" aria-label="Match Results">
+        <span class="nav-icon">🏆</span> Match Results
+      </a>
+      <a class="nav-item" onclick="showPage('rules')" aria-label="Match Entry Rules">
+        <span class="nav-icon">📋</span> Match Entry Rules
+      </a>
+      <a class="nav-item" onclick="showPage('myfishing')" aria-label="My Fishing">
+        <span class="nav-icon">🎣</span> MyFishing
+      </a>
+      <a class="nav-item" onclick="showPage('festivals')" aria-label="Festivals">
+        <span class="nav-icon">⭐</span> Festivals
+      </a>
+      <a class="nav-item" onclick="showPage('about')" aria-label="About Us">
+        <span class="nav-icon">ℹ️</span> About Us
+      </a>
+    </div>
+  </nav>
+
+  <!-- ── VENUE SCROLLER ───────────────────────────────────────── -->
+  <div class="venue-scroller-section">
+    <div class="venue-scroller-intro">
+      <p><strong>MatchTex Angling</strong> are proud to be hosting competitive fishing matches at the following venues in 2026</p>
+    </div>
+    <div class="venue-track-wrap">
+      <div class="venue-track">
+        <img class="venue-logo" src="brand_assets/Fir%20Tree%20Fishery.png"        alt="Fir Tree Fishery" />
+        <img class="venue-logo" src="brand_assets/Grange%20Park.png"               alt="Grange Park" />
+        <img class="venue-logo" src="brand_assets/Whitmore%20Logo.png"             alt="Whitmore" />
+        <img class="venue-logo" src="brand_assets/forest-lane-logo-100pxh.png"     alt="Forest Lane" />
+        <img class="venue-logo" src="brand_assets/the-oaks-lakes-sessay-logo.png"  alt="The Oaks Lakes" />
+        <img class="venue-logo" src="brand_assets/Fir%20Tree%20Fishery.png"        alt="Fir Tree Fishery" />
+        <img class="venue-logo" src="brand_assets/Grange%20Park.png"               alt="Grange Park" />
+        <img class="venue-logo" src="brand_assets/Whitmore%20Logo.png"             alt="Whitmore" />
+        <img class="venue-logo" src="brand_assets/forest-lane-logo-100pxh.png"     alt="Forest Lane" />
+        <img class="venue-logo" src="brand_assets/the-oaks-lakes-sessay-logo.png"  alt="The Oaks Lakes" />
+      </div>
+    </div>
+  </div>
+
+  <main>
+
+    <!-- ── PAGE: HOME ────────────────────────────────────────── -->
+    <div id="page-home">
+      <section class="hero" aria-label="Hero">
+        <div class="hero-bg"></div>
+      </section>
+      <div class="stats-strip">
+        <div class="stats-inner">
+          <div><div class="stat-num">24</div><div class="stat-label">Fixtures This Season</div></div>
+          <div><div class="stat-num">86</div><div class="stat-label">Registered Anglers</div></div>
+          <div><div class="stat-num">12</div><div class="stat-label">Venues</div></div>
+          <div><div class="stat-num">3</div><div class="stat-label">Upcoming Festivals</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: MATCH CALENDAR ──────────────────────────────── -->
+    <div id="page-calendar" style="display:none;">
+      <section class="upcoming-section" aria-label="Match Calendar">
+        <p class="section-label">Schedule</p>
+        <h2 class="section-title">Match Calendar</h2>
+        <p class="section-desc">Live from the match calendar — updated automatically whenever the schedule changes.</p>
+        <div class="calendar-controls">
+          <span class="cal-refresh" id="calRefresh"></span>
+        </div>
+        <div class="cal-header">
+          <div>Date</div><div>Match / Venue</div><div>Cost</div><div>Deposit</div>
+          <div>Draw From</div><div>Start</div><div>Finish</div><div>Pegs</div>
+        </div>
+        <div class="upcoming-list" id="calendarList">
+          <div class="cal-state"><div class="cal-spinner"></div><div>Loading fixtures…</div></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ── PAGE: MATCH RESULTS ───────────────────────────────── -->
+    <div id="page-results" style="display:none;">
+      <div class="matchday-section">
+        <p class="section-label">Season</p>
+        <h2 class="section-title">Match Results</h2>
+        <p class="section-desc">All matches fished this season — view results and match details.</p>
+        <div class="matchday-grid" id="matchDayGrid"></div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: MATCH ENTRY RULES ───────────────────────────── -->
+    <div id="page-rules" style="display:none;">
+      <section class="cards-section" aria-label="Match Entry Rules">
+        <p class="section-label">Rules</p>
+        <h2 class="section-title">Match Entry Rules</h2>
+        <p class="section-desc">Read the full entry conditions, tackle rules, and conduct guidelines before booking your place in any fixture.</p>
+      </section>
+    </div>
+
+    <!-- ── PAGE: MYFISHING ───────────────────────────────────── -->
+    <div id="page-myfishing" style="display:none;">
+      <section class="cards-section" aria-label="MyFishing">
+        <p class="section-label">Members</p>
+        <h2 class="section-title">MyFishing</h2>
+        <p class="section-desc">Your personal fishing record — past results, weights, league standings, and season performance at a glance.</p>
+      </section>
+    </div>
+
+    <!-- ── PAGE: FESTIVALS ───────────────────────────────────── -->
+    <div id="page-festivals" style="display:none;">
+      <section class="cards-section" aria-label="Festivals">
+        <p class="section-label">Events</p>
+        <h2 class="section-title">Festivals</h2>
+        <p class="section-desc">Major festival events throughout the season — bigger venues, larger prize pots, and prestige titles up for grabs.</p>
+      </section>
+    </div>
+
+    <!-- ── PAGE: ABOUT ───────────────────────────────────────── -->
+    <div id="page-about" style="display:none;">
+      <section class="cards-section" aria-label="About Us">
+        <p class="section-label">Club</p>
+        <h2 class="section-title">About Us</h2>
+        <p class="section-desc">Who we are, how the club runs, and how to get involved. Find out about our history and the people behind MatchTex Angling.</p>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand-name">MatchTex</div>
+        <div class="footer-brand-sub">Angling</div>
+        <p class="footer-tagline">
+          A dedicated platform for competitive match fishing — bringing anglers, organisers and results together.
+        </p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a class="footer-link" onclick="showPage('calendar')" style="cursor:pointer;">Match Calendar</a>
+        <a class="footer-link" onclick="showPage('results')" style="cursor:pointer;">Match Results</a>
+        <a class="footer-link" onclick="showPage('rules')" style="cursor:pointer;">Entry Rules</a>
+        <a class="footer-link" onclick="showPage('myfishing')" style="cursor:pointer;">MyFishing</a>
+        <a class="footer-link" onclick="showPage('festivals')" style="cursor:pointer;">Festivals</a>
+        <a class="footer-link" onclick="showPage('about')" style="cursor:pointer;">About Us</a>
+        <a class="footer-link" href="#" onclick="openAdminModal();return false;">Admin</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">&copy; 2026 MatchTex Angling. All rights reserved.</span>
+      <span class="footer-copy">Built for competitive anglers.</span>
+    </div>
+  </footer>
+
+  <!-- ── ADMIN LOGIN MODAL ────────────────────────────────── -->
+  <div id="adminOverlay" style="display:none" onclick="if(event.target===this)closeAdminModal()">
+    <div id="adminModal">
+      <button class="modal-close" onclick="closeAdminModal()" aria-label="Close">&times;</button>
+      <div style="margin-bottom:1.4rem;">
+        <p class="section-label" style="margin-bottom:0.3rem;">Administration</p>
+        <p style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:0.06em;color:var(--text-primary);">Admin Login</p>
+      </div>
+      <form id="formAdmin" onsubmit="handleAdminLogin(event)">
+        <p class="modal-intro">Enter the admin password to enable match administration.</p>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="adminPassword" placeholder="••••••••" required />
+        </div>
+        <div id="adminMsg" class="form-msg"></div>
+        <button class="form-submit" type="submit" id="adminSubmit">Login as Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MATCH ADMIN MODAL ───────────────────────────────── -->
+  <div id="matchAdminOverlay" style="display:none" onclick="if(event.target===this)closeMatchAdmin()">
+    <div id="matchAdminModal">
+      <button class="modal-close" onclick="closeMatchAdmin()">&times;</button>
+      <div id="matchAdminHeader" style="margin-bottom:1.4rem;"></div>
+      <div id="matchAdminBody"></div>
+      <div id="matchAdminMsg" class="form-msg" style="margin-top:0.8rem;"></div>
+      <div id="matchAdminNav" style="display:flex;gap:0.8rem;margin-top:1.2rem;">
+        <button class="form-submit" onclick="saveMatchEntries()" id="saveEntriesBtn" style="flex:1;">Save</button>
+        <button class="form-submit" onclick="clearMatchAdmin()" id="clearEntriesBtn" style="flex:0 0 auto;background:var(--bg-elevated);color:var(--text-muted);border:1px solid var(--border);">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESULTS ADMIN MODAL ───────────────────────────────── -->
+  <div id="resultsAdminOverlay" style="display:none" onclick="if(event.target===this)closeResultsAdmin()">
+    <div id="resultsAdminModal">
+      <button class="modal-close" onclick="closeResultsAdmin()">&times;</button>
+      <div id="resultsAdminHeader" style="margin-bottom:1.4rem;"></div>
+      <div id="resultsAdminBody"></div>
+      <div id="resultsAdminMsg" class="form-msg" style="margin-top:0.8rem;"></div>
+      <div id="resultsAdminNav" style="display:flex;gap:0.8rem;margin-top:1.2rem;"></div>
+    </div>
+  </div>
+
+  <!-- ── DRAW VIEW MODAL ───────────────────────────────────── -->
+  <div id="drawViewOverlay" style="display:none" onclick="if(event.target===this)closeDrawView()">
+    <div id="drawViewModal">
+      <button class="modal-close" onclick="closeDrawView()">&times;</button>
+      <div id="drawViewHeader" style="margin-bottom:1.4rem;"></div>
+      <div id="drawViewBody"></div>
+    </div>
+  </div>
+
+  <!-- ── AUTH MODAL ───────────────────────────────────────── -->
+  <div id="authOverlay" style="display:none" onclick="if(event.target===this)closeModal()">
+    <div id="authModal">
+      <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
+        <button class="modal-tab" id="tabRegister" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="formLogin" onsubmit="handleLogin(event)">
+        <p class="modal-intro">Enter your email address to access your fishing record.</p>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" type="email" id="loginEmail" placeholder="your@email.com" required />
+        </div>
+        <div id="loginMsg" class="form-msg"></div>
+        <button class="form-submit" type="submit" id="loginSubmit">Login</button>
+      </form>
+
+      <!-- Register form -->
+      <form id="formRegister" style="display:none" onsubmit="handleRegister(event)">
+        <p class="modal-intro">Already a member? Enter your name to link your email. New? We'll add you to the register.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name <span class="req">*</span></label>
+            <input class="form-input" type="text" id="regFirst" placeholder="e.g. John" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Surname <span class="req">*</span></label>
+            <input class="form-input" type="text" id="regSurname" placeholder="e.g. Smith" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address <span class="form-optional">(recommended for login)</span></label>
+          <input class="form-input" type="email" id="regEmail" placeholder="your@email.com" />
+        </div>
+        <div id="registerMsg" class="form-msg"></div>
+        <button class="form-submit" type="submit" id="registerSubmit">Register</button>
+      </form>
+
+    </div>
+  </div>
+
+<script>
+  // ── CONFIG ──────────────────────────────────────────────────
+  const SHEET_ID  = '1kOKwcvHaZkwAjZQUros1v1jNMcTWViKA-QAVQUByRqY';
+  const SHEET_TAB = 'Match Calendar';
+  const API_KEY   = 'AIzaSyCrOZ7owolfzekX5_evzxj3ceEohOX5G5Q'; // ← paste your key here
+
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const PAGES = ['home','calendar','results','rules','myfishing','festivals','about'];
+
+  function showPage(id) {
+    PAGES.forEach(p => {
+      const el = document.getElementById('page-' + p);
+      if (el) el.style.display = p === id ? '' : 'none';
+    });
+    // Update active nav item
+    document.querySelectorAll('.nav-item').forEach(el => {
+      el.classList.toggle('active', el.getAttribute('aria-label').toLowerCase().replace(' ', '') === id ||
+        (id === 'home' && el.getAttribute('aria-label') === 'Home') ||
+        (id === 'calendar' && el.getAttribute('aria-label') === 'Match Calendar') ||
+        (id === 'results' && el.getAttribute('aria-label') === 'Match Results') ||
+        (id === 'rules' && el.getAttribute('aria-label') === 'Match Entry Rules') ||
+        (id === 'myfishing' && el.getAttribute('aria-label') === 'My Fishing') ||
+        (id === 'festivals' && el.getAttribute('aria-label') === 'Festivals') ||
+        (id === 'about' && el.getAttribute('aria-label') === 'About Us')
+      );
+    });
+    window.scrollTo(0, 0);
+  }
+
+  let allMatches = [];
+  let currentFilter = 'all';
+
+  // ── DATE PARSING ────────────────────────────────────────────
+  // Handles DD/MM/YYYY, DD-MM-YYYY, YYYY-MM-DD, and Google's serial numbers
+  function parseDate(raw) {
+    if (!raw) return null;
+    raw = String(raw).trim();
+
+    // Google Sheets date serial (integer like 45000)
+    if (/^\d{4,5}$/.test(raw)) {
+      const ms = (parseInt(raw) - 25569) * 86400000;
+      return new Date(ms);
+    }
+    // DD/MM/YYYY, DD-MM-YYYY, or DD/MM/YY
+    const dmy = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+    if (dmy) {
+      const yr = dmy[3].length === 2 ? 2000 + +dmy[3] : +dmy[3];
+      return new Date(yr, +dmy[2] - 1, +dmy[1]);
+    }
+    // YYYY-MM-DD
+    const ymd = raw.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+    if (ymd) return new Date(+ymd[1], +ymd[2] - 1, +ymd[3]);
+    // Fallback
+    const d = new Date(raw);
+    return isNaN(d) ? null : d;
+  }
+
+  function isoDate(d) {
+    return d.toISOString().slice(0,10);
+  }
+
+  // ── RENDER ──────────────────────────────────────────────────
+  function renderCalendar() {
+    const list = document.getElementById('calendarList');
+    const today = isoDate(new Date());
+
+    const rows = currentFilter === 'upcoming'
+      ? allMatches.filter(m => m.iso >= today)
+      : allMatches;
+
+    if (!rows.length) {
+      list.innerHTML = `<div class="cal-state">No ${currentFilter === 'upcoming' ? 'upcoming ' : ''}fixtures found.</div>`;
+      return;
+    }
+
+    list.innerHTML = rows.map(m => {
+      const cls = m.iso === today ? 'today' : m.iso < today ? 'past' : '';
+      const statusText  = m.iso === today ? 'Today' : m.iso < today ? 'Past' : 'Upcoming';
+      const statusClass = m.iso === today ? 'today' : m.iso < today ? 'past' : 'upcoming';
+
+      return `
+        <div class="match-row ${cls}" data-code="${esc(m.code)}" data-date="${esc(m.iso)}" data-venue="${esc(m.venue)}" data-display="${esc(m.day+' '+m.month+' '+m.year)}" onclick="rowClick(this)" style="cursor:pointer;">
+          <div class="match-date">
+            <div class="match-date-day">${m.day}</div>
+            <div class="match-date-month">${m.month}</div>
+            <div class="match-date-year">${m.year}</div>
+          </div>
+          <div>
+            <div class="match-info-name">${esc(m.code)}</div>
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <div class="match-info-venue">📍 ${esc(m.venue)}${m.postcode ? ', ' + esc(m.postcode) : ''}</div>
+              <button class="match-admin-btn" data-code="${esc(m.code)}" data-date="${esc(m.iso)}" data-venue="${esc(m.venue)}" data-pegs="${esc(m.pegs)}" onclick="event.stopPropagation();matchAdminFromBtn(this)">Match Admin</button>
+            </div>
+          </div>
+          <div>
+            <div class="match-cell-label">Cost</div>
+            <div class="match-cell">${esc(m.cost) || '—'}</div>
+          </div>
+          <div>
+            <div class="match-cell-label">Deposit</div>
+            <div class="match-cell">${esc(m.deposit) || '—'}</div>
+          </div>
+          <div>
+            <div class="match-cell-label">Draw</div>
+            <div class="match-cell">${esc(m.drawFrom) || '—'}</div>
+          </div>
+          <div>
+            <div class="match-cell-label">Start</div>
+            <div class="match-cell">${esc(m.start) || '—'}</div>
+          </div>
+          <div>
+            <div class="match-cell-label">Finish</div>
+            <div class="match-cell">${esc(m.finish) || '—'}</div>
+          </div>
+          <div>
+            <div class="match-cell-label">Pegs</div>
+            <div class="match-cell pegs-num">${esc(m.pegs) || '—'}</div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function esc(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── FILTER TOGGLE ───────────────────────────────────────────
+  function setFilter(f) {
+    currentFilter = f;
+    document.getElementById('toggleUpcoming').classList.toggle('active', f === 'upcoming');
+    document.getElementById('toggleAll').classList.toggle('active', f === 'all');
+    renderCalendar();
+  }
+
+  // ── FETCH ───────────────────────────────────────────────────
+  async function loadCalendar() {
+    const list = document.getElementById('calendarList');
+
+    if (API_KEY === 'YOUR_GOOGLE_SHEETS_API_KEY') {
+      list.innerHTML = `<div class="cal-state error">⚠ API key not set — open index.html and replace <strong>YOUR_GOOGLE_SHEETS_API_KEY</strong> with your key.</div>`;
+      return;
+    }
+
+    try {
+      const range = encodeURIComponent(`${SHEET_TAB}!A2:J`);
+      const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${range}?key=${API_KEY}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Sheets API error ${res.status}`);
+      const json = await res.json();
+      const rows = json.values || [];
+
+      allMatches = rows
+        .map(r => {
+          const d = parseDate(r[0]);
+          if (!d) return null;
+          return {
+            date:     d,
+            iso:      isoDate(d),
+            day:      String(d.getDate()).padStart(2,'0'),
+            month:    MONTHS[d.getMonth()],
+            year:     d.getFullYear(),
+            code:     r[1] || '',
+            venue:    r[2] || '',
+            postcode: r[3] || '',
+            cost:     r[4] || '',
+            deposit:  r[5] || '',
+            pegs:     r[6] || '',
+            drawFrom: r[7] || '',
+            start:    r[8] || '',
+            finish:   r[9] || '',
+          };
+        })
+        .filter(Boolean)
+        .sort((a,b) => a.date - b.date);
+
+      const now = new Date().toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+      document.getElementById('calRefresh').textContent = `Updated ${now}`;
+      renderCalendar();
+      renderMatchDayCards();
+
+    } catch(err) {
+      list.innerHTML = `<div class="cal-state error">⚠ Failed to load calendar: ${esc(err.message)}</div>`;
+    }
+  }
+
+  function renderMatchDayCards() {
+    const today       = isoDate(new Date());
+    const currentYear = new Date().getFullYear();
+    const pastMatches = allMatches.filter(m => m.iso <= today && m.year === currentYear);
+    const grid = document.getElementById('matchDayGrid');
+    if (!grid) return;
+    if (!pastMatches.length) { grid.innerHTML = `<div class="cal-state">No matches fished this season yet.</div>`; return; }
+    grid.innerHTML = pastMatches.map(m => `
+      <div class="trump-card">
+        <div class="trump-card-header">
+          <div class="trump-card-badge">${m.iso === today ? 'Match Day' : 'Completed'} — ${m.day} ${m.month} ${m.year}</div>
+          <div class="trump-card-code">${esc(m.code)}</div>
+          <div class="trump-card-venue-short">${esc(m.venue)}</div>
+        </div>
+        <div class="trump-card-body">
+          <div class="trump-stat">
+            <span class="trump-stat-label">Date</span>
+            <span class="trump-stat-value">${m.day} ${m.month} ${m.year}</span>
+          </div>
+          <div class="trump-stat">
+            <span class="trump-stat-label">Venue</span>
+            <span class="trump-stat-value">${esc(m.venue)}</span>
+          </div>
+          ${m.postcode ? `<div class="trump-stat">
+            <span class="trump-stat-label">Postcode</span>
+            <span class="trump-stat-value">${esc(m.postcode)}</span>
+          </div>` : ''}
+          ${m.drawFrom ? `<div class="trump-stat">
+            <span class="trump-stat-label">Draw</span>
+            <span class="trump-stat-value">${esc(m.drawFrom)}</span>
+          </div>` : ''}
+          ${m.start ? `<div class="trump-stat">
+            <span class="trump-stat-label">Start</span>
+            <span class="trump-stat-value">${esc(m.start)}</span>
+          </div>` : ''}
+          ${m.finish ? `<div class="trump-stat">
+            <span class="trump-stat-label">Finish</span>
+            <span class="trump-stat-value">${esc(m.finish)}</span>
+          </div>` : ''}
+        </div>
+        <div class="trump-card-footer">
+          <button class="trump-enter-btn"
+            data-code="${esc(m.code)}" data-date="${esc(m.iso)}"
+            data-venue="${esc(m.venue)}" data-display="${esc(m.day+' '+m.month+' '+m.year)}"
+            onclick="viewDrawFromCard(this)">View Result</button>
+          <button class="trump-admin-btn"
+            data-code="${esc(m.code)}" data-date="${esc(m.iso)}"
+            data-venue="${esc(m.venue)}"
+            onclick="openResultsAdmin(this)">Admin</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function viewDrawFromCard(btn) {
+    viewSections(btn.dataset.code, btn.dataset.date, btn.dataset.venue, btn.dataset.display);
+  }
+
+  async function viewSections(code, date, venue, displayDate) {
+    const overlay = document.getElementById('drawViewOverlay');
+    const header  = document.getElementById('drawViewHeader');
+    const body    = document.getElementById('drawViewBody');
+
+    header.innerHTML = `
+      <p class="section-label" style="margin-bottom:0.2rem;">Match Result</p>
+      <p class="draw-modal-title">${esc(code)} — ${esc(venue)}</p>
+      <p class="draw-modal-sub">${esc(displayDate)}</p>`;
+    body.innerHTML = `<div class="cal-state"><div class="cal-spinner"></div><div>Loading data…</div></div>`;
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    try {
+      // Fetch setup, draw and results in parallel
+      const [setupRes, drawRes, resultsRes] = await Promise.all([
+        fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent('Match Setup!A2:E')}?key=${API_KEY}`),
+        fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent('Match Draw!A2:E')}?key=${API_KEY}`),
+        fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent('Match Results!A2:S')}?key=${API_KEY}`)
+      ]);
+      const [setupJson, drawJson, resultsJson] = await Promise.all([setupRes.json(), drawRes.json(), resultsRes.json()]);
+
+      const setupRows   = (setupJson.values   || []).filter(r => String(r[0]).trim() === code);
+      const drawRows    = (drawJson.values    || []).filter(r => String(r[0]).trim() === code);
+      const resultsRows = (resultsJson.values || []).filter(r => String(r[0]).trim() === code);
+
+      if (!setupRows.length && !drawRows.length) {
+        body.innerHTML = `<div class="draw-empty">Section data has not been set up for this match yet.</div>`;
+        return;
+      }
+
+      const hasResults = resultsRows.length > 0;
+
+      // Build section → sorted peg numbers
+      const sections = {};
+      setupRows.forEach(r => {
+        const sec = String(r[3]).trim();
+        const peg = parseInt(r[4]);
+        if (!sections[sec]) sections[sec] = [];
+        if (peg) sections[sec].push(peg);
+      });
+      Object.keys(sections).forEach(s => sections[s].sort((a, b) => a - b));
+
+      // Build peg → angler
+      const pegToAngler = {};
+      drawRows.forEach(r => {
+        const angler = String(r[3]).trim();
+        const peg    = parseInt(r[4]);
+        if (peg && angler) pegToAngler[peg] = angler;
+      });
+
+      // Build peg → { totalLb, totalOz, totalAllOz, position }
+      const pegToResult = {};
+      resultsRows.forEach(r => {
+        const peg      = parseInt(r[3]);
+        const totalLb  = parseInt(r[16]) || 0;
+        const totalOz  = parseInt(r[17]) || 0;
+        const position = parseInt(r[18]) || null;
+        if (peg) pegToResult[peg] = { totalLb, totalOz, totalAllOz: totalLb * 16 + totalOz, position };
+      });
+
+      await loadAnglers();
+
+      const sectionLetters = Object.keys(sections).sort();
+      if (!sectionLetters.length) {
+        body.innerHTML = `<div class="draw-empty">No section data found for this match.</div>`;
+        return;
+      }
+
+      function rosetteBadge(pos) {
+        if (!pos) return '';
+        const cls = pos === 1 ? 'gold' : pos === 2 ? 'silver' : pos === 3 ? 'bronze' : 'placed';
+        return `<span class="rosette ${cls}" style="margin-right:0.5rem;">${pos}</span>`;
+      }
+
+      let podiumHtml = '';
+      let sectionsHtml = '';
+
+      // Podium — only if results exist
+      if (hasResults) {
+        const allPegs = Object.values(sections).flat();
+        const ranked  = allPegs
+          .map(peg => ({ peg, angler: pegToAngler[peg] || '—', res: pegToResult[peg] }))
+          .filter(x => x.res && x.res.totalAllOz > 0)
+          .sort((a, b) => b.res.totalAllOz - a.res.totalAllOz);
+
+        const first  = ranked[0];
+        const second = ranked[1];
+        const third  = ranked[2];
+
+        const podiumRow = (cls, label, entry) => entry ? `
+          <div class="podium-place ${cls}">
+            <span class="rosette ${cls === 'p1' ? 'gold' : cls === 'p2' ? 'silver' : 'bronze'}" style="flex-shrink:0;">${cls === 'p1' ? 1 : cls === 'p2' ? 2 : 3}</span>
+            <span class="podium-label">${label}</span>
+            <span class="podium-name">${esc(entry.angler)}</span>
+            <span class="podium-weight">${entry.res.totalLb}lb ${entry.res.totalOz}oz</span>
+          </div>` : '';
+
+        podiumHtml = `
+          <div class="podium-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:1.6rem;">
+            <p class="podium-title">Final Standings</p>
+            <div class="podium-places">
+              ${podiumRow('p1', '1st Place', first)}
+              ${podiumRow('p2', '2nd Place', second)}
+              ${podiumRow('p3', '3rd Place', third)}
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--border);margin-bottom:1.4rem;"></div>`;
+      }
+
+      sectionLetters.forEach(sec => {
+        sectionsHtml += `<p class="peg-section-label">Section ${sec}</p>`;
+        sections[sec].forEach(peg => {
+          const angler    = pegToAngler[peg] || '—';
+          const res       = pegToResult[peg];
+          const weightStr = res ? `${res.totalLb}lb ${res.totalOz}oz` : '';
+          const pos       = res ? res.position : null;
+          sectionsHtml += `<div class="pub-result-row">
+            ${rosetteBadge(pos)}
+            <span class="pub-peg">${peg}</span>
+            <span class="pub-name">${esc(angler)}</span>
+            ${weightStr ? `<span class="pub-weight">${weightStr}</span>` : ''}
+          </div>`;
+        });
+      });
+
+      body.innerHTML = podiumHtml + sectionsHtml;
+
+    } catch(e) {
+      body.innerHTML = `<div class="draw-empty">Failed to load section data.</div>`;
+    }
+  }
+
+  loadCalendar();
+
+  // ── AUTH CONFIG ──────────────────────────────────────────────
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxcPt89I6mguSjSHDbkcu7d8r9favh3Fmsg4EPa9UnKob1P3cNGBWloy4Y2ARF9Ndjm/exec'; // ← paste your Web App URL here
+
+  // ── MODAL CONTROL ────────────────────────────────────────────
+  function openModal(tab) {
+    document.getElementById('authOverlay').style.display = 'flex';
+    switchTab(tab || 'login');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('authOverlay').style.display = 'none';
+    document.body.style.overflow = '';
+    clearMessages();
+  }
+
+  function switchTab(tab) {
+    document.getElementById('formLogin').style.display    = tab === 'login'    ? 'block' : 'none';
+    document.getElementById('formRegister').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('tabLogin').classList.toggle('active',    tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    clearMessages();
+  }
+
+  function clearMessages() {
+    ['loginMsg','registerMsg'].forEach(id => {
+      const el = document.getElementById(id);
+      el.className = 'form-msg';
+      el.textContent = '';
+    });
+  }
+
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'form-msg ' + type;
+  }
+
+  // ── SESSION ──────────────────────────────────────────────────
+  function saveMember(member) {
+    sessionStorage.setItem('mtxMember', JSON.stringify(member));
+    updateHeaderState(member);
+    closeModal();
+  }
+
+  function updateHeaderState(member) {
+    const btn = document.getElementById('memberBtn');
+    if (member) {
+      btn.innerHTML = `
+        <div class="member-pill">
+          <span>👤 Logged in as <strong>${esc(member.firstName)} ${esc(member.surname)}</strong> <span style="color:var(--text-faint);font-weight:400;">[${esc(member.uid)}]</span></span>
+          <button onclick="logout()">Logout</button>
+        </div>`;
+    } else {
+      btn.innerHTML = `
+        <button class="auth-header-btn accent" onclick="openModal('login')">Sign In / Register</button>`;
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('mtxMember');
+    updateHeaderState(null);
+  }
+
+  // Restore session on page load
+  (function() {
+    const saved = sessionStorage.getItem('mtxMember');
+    if (saved) try { updateHeaderState(JSON.parse(saved)); } catch(e) {}
+  })();
+
+  // ── API CALL ─────────────────────────────────────────────────
+  async function callAPI(payload) {
+    if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL') {
+      return { success: false, message: 'Apps Script URL not configured yet.' };
+    }
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return res.json();
+  }
+
+  // ── REGISTER ─────────────────────────────────────────────────
+  async function handleRegister(e) {
+    e.preventDefault();
+    const btn = document.getElementById('registerSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+    clearMessages();
+
+    try {
+      const result = await callAPI({
+        action:    'register',
+        firstName: document.getElementById('regFirst').value,
+        surname:   document.getElementById('regSurname').value,
+        email:     document.getElementById('regEmail').value,
+      });
+
+      if (result.success) {
+        showMsg('registerMsg', result.message, 'success');
+        if (result.member) setTimeout(() => saveMember(result.member), 1200);
+      } else {
+        showMsg('registerMsg', result.message, 'error');
+      }
+    } catch(err) {
+      showMsg('registerMsg', 'Connection error — please try again.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Register';
+  }
+
+  // ── LOGIN ────────────────────────────────────────────────────
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+    clearMessages();
+
+    try {
+      const result = await callAPI({
+        action: 'login',
+        email:  document.getElementById('loginEmail').value,
+      });
+
+      if (result.success) {
+        showMsg('loginMsg', `Welcome back, ${result.member.firstName}!`, 'success');
+        setTimeout(() => saveMember(result.member), 800);
+      } else {
+        showMsg('loginMsg', result.message, 'error');
+      }
+    } catch(err) {
+      showMsg('loginMsg', 'Connection error — please try again.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Login';
+  }
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closeAdminModal(); closeMatchAdmin(); closeDrawView(); closeResultsAdmin(); }
+  });
+
+  // ── ADMIN LOGIN ──────────────────────────────────────────────
+  function openAdminModal() {
+    document.getElementById('adminOverlay').style.display = 'flex';
+    document.getElementById('adminPassword').value = '';
+    const msg = document.getElementById('adminMsg');
+    msg.className = 'form-msg'; msg.textContent = '';
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeAdminModal() {
+    document.getElementById('adminOverlay').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  async function handleAdminLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('adminSubmit');
+    const msg = document.getElementById('adminMsg');
+    btn.disabled = true; btn.textContent = 'Checking…';
+    msg.className = 'form-msg'; msg.textContent = '';
+
+    try {
+      const result = await callAPI({ action: 'adminLogin', password: document.getElementById('adminPassword').value });
+      if (result.success) {
+        sessionStorage.setItem('mtxAdmin', '1');
+        document.body.classList.add('admin-mode');
+        updateAdminHeader(true);
+        closeAdminModal();
+      } else {
+        msg.textContent = result.message || 'Incorrect password.';
+        msg.className = 'form-msg error';
+      }
+    } catch(err) {
+      msg.textContent = 'Connection error — please try again.';
+      msg.className = 'form-msg error';
+    }
+    btn.disabled = false; btn.textContent = 'Login as Admin';
+  }
+
+  function adminLogout() {
+    sessionStorage.removeItem('mtxAdmin');
+    document.body.classList.remove('admin-mode');
+    updateAdminHeader(false);
+  }
+
+  function updateAdminHeader(isAdmin) {
+    const existing = document.getElementById('adminHeaderPill');
+    if (existing) existing.remove();
+    if (isAdmin) {
+      const pill = document.createElement('div');
+      pill.id = 'adminHeaderPill';
+      pill.className = 'admin-pill';
+      pill.innerHTML = `<strong>⚙ Admin Mode</strong><button onclick="adminLogout()">Exit</button>`;
+      document.getElementById('memberBtn').before(pill);
+    }
+  }
+
+  // Restore admin session on page load
+  if (sessionStorage.getItem('mtxAdmin')) {
+    document.body.classList.add('admin-mode');
+    updateAdminHeader(true);
+  }
+
+  // ── ROW CLICK HANDLERS ───────────────────────────────────────
+  function rowClick(el) {
+    viewDraw(el.dataset.code, el.dataset.date, el.dataset.venue, el.dataset.display);
+  }
+
+  function matchAdminFromBtn(btn) {
+    matchAdmin(btn.dataset.code, btn.dataset.date, btn.dataset.venue, btn.dataset.pegs);
+  }
+
+  // ── ANGLER AUTOCOMPLETE ──────────────────────────────────────
+  let anglerNames = [];
+  let anglerUidMap = {}; // "First Surname" → uid
+
+  async function loadAnglers() {
+    // Fetch only if not yet cached
+    if (!anglerNames.length) {
+      try {
+        const range = encodeURIComponent('Anglers!A2:D');
+        const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${range}?key=${API_KEY}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        anglerNames = [];
+        anglerUidMap = {};
+        (json.values || []).forEach(r => {
+          const name = [r[0], r[1]].filter(Boolean).join(' ').trim();
+          if (name) {
+            anglerNames.push(name);
+            if (r[3]) anglerUidMap[name.toLowerCase()] = String(r[3]).trim();
+          }
+        });
+      } catch(e) {}
+    }
+    // Always repopulate datalist — it gets wiped when body.innerHTML is reset
+    const dl = document.getElementById('anglerList');
+    if (dl) {
+      dl.innerHTML = anglerNames.map(n => `<option value="${esc(n)}">`).join('');
+    }
+  }
+
+  // ── MATCH ADMIN FORM ─────────────────────────────────────────
+  let currentMatchMeta = {};
+  let _showPostSaveAfterLoad = false;
+  let _loadedEntries = [];
+  let _drawPegPool   = [];
+
+  async function matchAdmin(code, date, venue, pegs) {
+    currentMatchMeta = { code, date, venue, pegs: parseInt(pegs) || 0 };
+    const overlay = document.getElementById('matchAdminOverlay');
+    const header  = document.getElementById('matchAdminHeader');
+    const body    = document.getElementById('matchAdminBody');
+    const msg     = document.getElementById('matchAdminMsg');
+    msg.className = 'form-msg'; msg.textContent = '';
+
+    header.innerHTML = `
+      <p class="section-label" style="margin-bottom:0.2rem;">Match Administration</p>
+      <p class="draw-modal-title">${esc(code)} — ${esc(venue)}</p>
+      <p class="draw-modal-sub">${esc(date)}</p>`;
+
+    // Build peg inputs
+    body.innerHTML = `
+      <datalist id="anglerList"></datalist>
+      <p class="peg-section-label">Pegs (${currentMatchMeta.pegs})</p>
+      <div class="peg-grid" id="pegGrid"></div>
+      <p class="peg-section-label" style="color:#e07070;border-color:rgba(224,112,112,0.2);">Reserves</p>
+      <div class="peg-grid" id="reserveGrid"></div>`;
+
+    const pegGrid = document.getElementById('pegGrid');
+    for (let i = 1; i <= currentMatchMeta.pegs; i++) {
+      pegGrid.innerHTML += `
+        <div class="peg-box">
+          <input class="peg-input" list="anglerList" id="peg_${i}" placeholder="Entrant ${i}…" autocomplete="off" />
+        </div>`;
+    }
+
+    const resGrid = document.getElementById('reserveGrid');
+    for (let i = 1; i <= 3; i++) {
+      resGrid.innerHTML += `
+        <div class="peg-box">
+          <label class="peg-label reserve">Reserve ${i}</label>
+          <input class="peg-input reserve" list="anglerList" id="reserve_${i}" placeholder="Angler name…" autocomplete="off" />
+        </div>`;
+    }
+
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    loadAnglers();
+
+    // Load existing entries
+    try {
+      const result = await callAPI({ action:'getMatchEntries', matchCode:code, date:date });
+      if (result.success && result.entries.length) {
+        _loadedEntries = result.entries;
+        result.entries.forEach(e => {
+          const el = document.getElementById(
+            e.type === 'reserve' ? `reserve_${e.peg}` : `peg_${e.peg}`
+          );
+          if (el) el.value = e.name;
+        });
+        // Entries already saved — show Back/Next and disable Save to prevent duplication
+        showPostSaveNav();
+        const saveBtn = document.getElementById('saveEntriesBtn');
+        if (saveBtn) saveBtn.disabled = true;
+        // Re-enable Save and restore original nav if admin edits anything
+        const reEnable = () => {
+          const nav = document.getElementById('matchAdminNav');
+          nav.innerHTML = `
+            <button class="form-submit" onclick="saveMatchEntries()" id="saveEntriesBtn" style="flex:1;">Save</button>
+            <button class="form-submit" onclick="clearMatchAdmin()" style="flex:0 0 auto;background:var(--bg-elevated);color:var(--text-muted);border:1px solid var(--border);">Clear All</button>`;
+        };
+        document.getElementById('pegGrid').addEventListener('input', reEnable, { once: true });
+        document.getElementById('reserveGrid').addEventListener('input', reEnable, { once: true });
+      }
+    } catch(e) {}
+
+    if (_showPostSaveAfterLoad) {
+      _showPostSaveAfterLoad = false;
+      showPostSaveNav();
+    }
+  }
+
+  function closeMatchAdmin() {
+    document.getElementById('matchAdminOverlay').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  function clearMatchAdmin() {
+    const pegs = currentMatchMeta.pegs || 0;
+    for (let i = 1; i <= pegs; i++) { const el = document.getElementById(`peg_${i}`); if(el) el.value=''; }
+    for (let i = 1; i <= 3; i++) { const el = document.getElementById(`reserve_${i}`); if(el) el.value=''; }
+  }
+
+  async function saveMatchEntries() {
+    const btn = document.getElementById('saveEntriesBtn');
+    const msg = document.getElementById('matchAdminMsg');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    msg.className = 'form-msg'; msg.textContent = '';
+
+    const entries = [];
+    const pegs = currentMatchMeta.pegs || 0;
+    for (let i = 1; i <= pegs; i++) {
+      const el = document.getElementById(`peg_${i}`);
+      if (el && el.value.trim()) entries.push({ peg: i, name: el.value.trim(), type: 'peg' });
+    }
+    for (let i = 1; i <= 3; i++) {
+      const el = document.getElementById(`reserve_${i}`);
+      if (el && el.value.trim()) entries.push({ peg: i, name: el.value.trim(), type: 'reserve' });
+    }
+
+    try {
+      const result = await callAPI({
+        action: 'saveMatchEntries',
+        matchCode: currentMatchMeta.code,
+        date: currentMatchMeta.date,
+        venue: currentMatchMeta.venue,
+        entries
+      });
+      if (result.success) {
+        msg.textContent = result.message || 'Entries saved.';
+        msg.className = 'form-msg success';
+        showPostSaveNav();
+      } else {
+        msg.textContent = result.message || 'Error saving.';
+        msg.className = 'form-msg error';
+      }
+    } catch(e) {
+      msg.textContent = 'Connection error — please try again.';
+      msg.className = 'form-msg error';
+    }
+    btn.disabled = false; btn.textContent = 'Save';
+  }
+
+  // ── MATCH SETUP WIZARD ──────────────────────────────────────
+  function showPostSaveNav() {
+    const nav = document.getElementById('matchAdminNav');
+    nav.innerHTML = `
+      <button class="btn-nav" onclick="backFromPostSave()">← Back</button>
+      <button class="btn-nav accent" onclick="goToMatchSetup()">Next →</button>`;
+  }
+
+  function backFromPostSave() {
+    // Reload entries form (clear post-save nav, restore Save + Clear All)
+    const { code, date, venue, pegs } = currentMatchMeta;
+    matchAdmin(code, date, venue, String(pegs));
+  }
+
+  function goToMatchSetup() {
+    const body = document.getElementById('matchAdminBody');
+    const msg  = document.getElementById('matchAdminMsg');
+    msg.className = 'form-msg'; msg.textContent = '';
+
+    // Count filled entrants from current inputs (if still in DOM), else use pegs total
+    let filledCount = 0;
+    const pegs = currentMatchMeta.pegs || 0;
+    for (let i = 1; i <= pegs; i++) {
+      const el = document.getElementById(`peg_${i}`);
+      if (el && el.value.trim()) filledCount++;
+    }
+    if (!filledCount) filledCount = pegs; // fallback if inputs gone
+
+    body.innerHTML = `
+      <p class="peg-section-label">Match Setup</p>
+      <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;margin-bottom:1.2rem;">
+        This match has <strong style="color:var(--text-primary)">${filledCount}</strong> peg${filledCount !== 1 ? 's' : ''} in use. Please determine match sections.
+      </p>
+      <div class="form-group">
+        <label class="form-label">Please Enter Number of Sections</label>
+        <input class="form-input" type="number" id="sectionCount" min="1" max="26" placeholder="e.g. 3"
+               oninput="renderSectionSizes(this.value, ${filledCount})" style="max-width:200px;" />
+      </div>
+      <div id="sectionSizesArea"></div>
+      <div id="pegAllocArea"></div>`;
+
+    const nav = document.getElementById('matchAdminNav');
+    nav.innerHTML = `
+      <button class="btn-nav" onclick="backFromSetup()">← Back</button>
+      <button class="btn-nav accent" onclick="saveMatchSetup()" id="saveSetupBtn">Save Setup</button>
+      <button class="btn-nav" onclick="goToStep3()">Next →</button>`;
+  }
+
+  function backFromSetup() {
+    _showPostSaveAfterLoad = true;
+    const { code, date, venue, pegs } = currentMatchMeta;
+    matchAdmin(code, date, venue, String(pegs));
+  }
+
+  function renderSectionSizes(count, totalPegs) {
+    count = parseInt(count) || 0;
+    const sizesArea = document.getElementById('sectionSizesArea');
+    const allocArea = document.getElementById('pegAllocArea');
+    if (allocArea) allocArea.innerHTML = '';
+    if (!sizesArea) return;
+    if (count < 1 || count > 26) { sizesArea.innerHTML = ''; return; }
+
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let html = `<p class="peg-section-label" style="margin-top:0.8rem;">Section Sizes</p>`;
+    for (let i = 0; i < count; i++) {
+      html += `
+        <div class="form-group">
+          <label class="form-label">Section ${letters[i]} consists of how many pegs?</label>
+          <input class="form-input" type="number" id="ssize_${i}" min="1" placeholder="e.g. ${Math.ceil(totalPegs / count)}"
+                 oninput="renderPegAllocations(${count})" style="max-width:200px;" />
+        </div>`;
+    }
+    sizesArea.innerHTML = html;
+  }
+
+  function renderPegAllocations(count) {
+    const allocArea = document.getElementById('pegAllocArea');
+    if (!allocArea) return;
+
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const sizes = [];
+    for (let i = 0; i < count; i++) {
+      const el = document.getElementById(`ssize_${i}`);
+      const v = parseInt(el && el.value) || 0;
+      if (!v) { allocArea.innerHTML = ''; return; } // all sizes must be filled
+      sizes.push(v);
+    }
+
+    let html = `<p class="peg-section-label" style="margin-top:0.8rem;">Please Enter Peg Numbers Allocated to Each Section</p>`;
+    for (let i = 0; i < count; i++) {
+      html += `<p style="font-size:0.72rem;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin:1rem 0 0.5rem;">Section ${letters[i]}</p>`;
+      html += `<div class="peg-grid" style="margin-bottom:0.2rem;">`;
+      for (let j = 0; j < sizes[i]; j++) {
+        html += `
+          <div class="peg-box">
+            <label class="peg-label">Peg ${j + 1}</label>
+            <input class="peg-input" type="number" id="palloc_${i}_${j}" min="1" placeholder="#" />
+          </div>`;
+      }
+      html += `</div>`;
+    }
+    allocArea.innerHTML = html;
+  }
+
+  async function saveMatchSetup() {
+    const btn = document.getElementById('saveSetupBtn');
+    const msg = document.getElementById('matchAdminMsg');
+    if (!btn) return;
+    btn.disabled = true; btn.textContent = 'Saving…';
+    msg.className = 'form-msg'; msg.textContent = '';
+
+    const count = parseInt(document.getElementById('sectionCount').value) || 0;
+    if (!count) {
+      msg.textContent = 'Please enter the number of sections.';
+      msg.className = 'form-msg error';
+      btn.disabled = false; btn.textContent = 'Save Setup';
+      return;
+    }
+
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const sections = [];
+    for (let i = 0; i < count; i++) {
+      const sizeEl = document.getElementById(`ssize_${i}`);
+      const size = parseInt(sizeEl && sizeEl.value) || 0;
+      const pegs = [];
+      for (let j = 0; j < size; j++) {
+        const pegEl = document.getElementById(`palloc_${i}_${j}`);
+        pegs.push(parseInt(pegEl && pegEl.value) || null);
+      }
+      sections.push({ name: letters[i], size, pegs });
+    }
+
+    try {
+      const result = await callAPI({
+        action: 'saveMatchSetup',
+        matchCode: currentMatchMeta.code,
+        date: currentMatchMeta.date,
+        venue: currentMatchMeta.venue,
+        sections,
+      });
+      if (result.success) {
+        msg.textContent = result.message || 'Setup saved.';
+        msg.className = 'form-msg success';
+      } else {
+        msg.textContent = result.message || 'Error saving setup.';
+        msg.className = 'form-msg error';
+      }
+    } catch(e) {
+      msg.textContent = 'Connection error — please try again.';
+      msg.className = 'form-msg error';
+    }
+    btn.disabled = false; btn.textContent = 'Save Setup';
+  }
+
+  async function goToStep3() {
+    const body = document.getElementById('matchAdminBody');
+    const msg  = document.getElementById('matchAdminMsg');
+    msg.className = 'form-msg'; msg.textContent = '';
+
+    // Collect peg pool from Step 2 allocation inputs (if still in DOM)
+    const domPool = [];
+    let si = 0;
+    while (true) {
+      let found = false, pi = 0;
+      while (true) {
+        const el = document.getElementById(`palloc_${si}_${pi}`);
+        if (!el) break;
+        found = true;
+        const v = parseInt(el.value);
+        if (v) domPool.push(v);
+        pi++;
+      }
+      if (!found) break;
+      si++;
+    }
+    if (domPool.length) _drawPegPool = domPool;
+
+    // If still no pool, fetch from Match Setup sheet
+    if (!_drawPegPool.length) {
+      try {
+        const range = encodeURIComponent('Match Setup!A2:E');
+        const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${range}?key=${API_KEY}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        _drawPegPool = (json.values || [])
+          .filter(r => String(r[0]).trim() === currentMatchMeta.code)
+          .map(r => parseInt(r[4]))
+          .filter(Boolean);
+      } catch(e) {}
+    }
+
+    const anglers = _loadedEntries.filter(e => e.type === 'peg').map(e => String(e.name));
+    const sortedPool = [..._drawPegPool].sort((a, b) => a - b);
+
+    if (!sortedPool.length || !anglers.length) {
+      body.innerHTML = `<div class="cal-state error">⚠ No peg data found. Please complete Step 2 first.</div>`;
+      const nav = document.getElementById('matchAdminNav');
+      nav.innerHTML = `<button class="btn-nav" onclick="backFromDraw()">← Back</button>`;
+      return;
+    }
+
+    let html = `
+      <p class="peg-section-label">Match Draw</p>
+      <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;margin-bottom:1.2rem;">
+        Assign a peg number to each angler.
+        <strong style="color:var(--text-primary)">${sortedPool.length}</strong> pegs in pool: ${sortedPool.join(', ')}.
+      </p>
+      <div style="display:grid;grid-template-columns:1fr 100px;gap:0.5rem;margin-bottom:0.4rem;padding:0 0.2rem;">
+        <span style="font-size:0.6rem;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-faint);">Angler</span>
+        <span style="font-size:0.6rem;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-faint);">Peg</span>
+      </div>`;
+
+    anglers.forEach((name, idx) => {
+      html += `
+        <div style="display:grid;grid-template-columns:1fr 100px;gap:0.5rem;align-items:center;margin-bottom:0.4rem;">
+          <span style="font-size:0.88rem;color:var(--text-primary);padding:0.4rem 0.2rem;">${esc(name)}</span>
+          <select class="form-input" id="draw_${idx}" style="padding:0.45rem 0.4rem;font-size:0.82rem;">
+            <option value="">—</option>
+            ${sortedPool.map(p => `<option value="${p}">${p}</option>`).join('')}
+          </select>
+        </div>`;
+    });
+
+    body.innerHTML = html;
+
+    const nav = document.getElementById('matchAdminNav');
+    nav.innerHTML = `
+      <button class="btn-nav" onclick="backFromDraw()">← Back</button>
+      <button class="btn-nav accent" onclick="saveMatchDraw()" id="saveDrawBtn">Save Draw</button>`;
+  }
+
+  function backFromDraw() {
+    goToMatchSetup();
+  }
+
+  async function saveMatchDraw() {
+    const btn = document.getElementById('saveDrawBtn');
+    const msg = document.getElementById('matchAdminMsg');
+    btn.disabled = true;
+    msg.className = 'form-msg'; msg.textContent = '';
+
+    const anglers = _loadedEntries.filter(e => e.type === 'peg').map(e => String(e.name));
+    const assignments = [];
+    const usedPegs = [];
+    let allAssigned = true;
+
+    for (let i = 0; i < anglers.length; i++) {
+      const el = document.getElementById(`draw_${i}`);
+      const val = el ? parseInt(el.value) : null;
+      if (!val) {
+        allAssigned = false;
+      } else {
+        if (usedPegs.includes(val)) {
+          msg.textContent = `Peg ${val} has been assigned to more than one angler.`;
+          msg.className = 'form-msg error';
+          btn.disabled = false;
+          return;
+        }
+        usedPegs.push(val);
+      }
+      assignments.push({ name: anglers[i], peg: val || null });
+    }
+
+    if (!allAssigned) {
+      msg.textContent = 'All anglers must be assigned a peg number before saving.';
+      msg.className = 'form-msg error';
+      btn.disabled = false;
+      return;
+    }
+
+    // Warn about any peg numbers from the pool that weren't assigned
+    const unassigned = _drawPegPool.filter(p => !usedPegs.includes(p)).sort((a,b) => a - b);
+    if (unassigned.length) {
+      const proceed = confirm(`Warning: ${unassigned.length} peg number${unassigned.length > 1 ? 's' : ''} from the pool (${unassigned.join(', ')}) ${unassigned.length > 1 ? 'have' : 'has'} not been assigned. Save anyway?`);
+      if (!proceed) { btn.disabled = false; return; }
+    }
+
+    try {
+      const result = await callAPI({
+        action: 'saveMatchDraw',
+        matchCode: currentMatchMeta.code,
+        date: currentMatchMeta.date,
+        venue: currentMatchMeta.venue,
+        assignments,
+      });
+      if (result.success) {
+        msg.textContent = result.message || 'Draw saved.';
+        msg.className = 'form-msg success';
+      } else {
+        msg.textContent = result.message || 'Error saving draw.';
+        msg.className = 'form-msg error';
+      }
+    } catch(e) {
+      msg.textContent = 'Connection error — please try again.';
+      msg.className = 'form-msg error';
+    }
+    btn.disabled = false;
+  }
+
+  // ── PUBLIC DRAW VIEW ─────────────────────────────────────────
+  async function viewDraw(code, date, venue, displayDate) {
+    if (document.body.classList.contains('admin-mode')) return; // admin uses Match Admin button
+    const overlay = document.getElementById('drawViewOverlay');
+    const header  = document.getElementById('drawViewHeader');
+    const body    = document.getElementById('drawViewBody');
+
+    header.innerHTML = `
+      <p class="section-label" style="margin-bottom:0.2rem;">Match Entrants</p>
+      <p class="draw-modal-title">${esc(code)} — ${esc(venue)}</p>
+      <p class="draw-modal-sub">${esc(displayDate)}</p>`;
+    body.innerHTML = `<div class="cal-state"><div class="cal-spinner"></div><div>Loading data…</div></div>`;
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    try {
+      const result = await callAPI({ action:'getMatchEntries', matchCode:code, date:date });
+      if (!result.success || !result.entries.length) {
+        body.innerHTML = `<div class="draw-empty">No draw has been entered for this match yet.</div>`;
+        return;
+      }
+      await loadAnglers();
+      const pegs     = result.entries.filter(e => e.type === 'peg').sort((a,b) => a.peg - b.peg);
+      const reserves = result.entries.filter(e => e.type === 'reserve').sort((a,b) => a.peg - b.peg);
+      let html = `<div class="draw-grid">`;
+      pegs.forEach(e => {
+        const uid = anglerUidMap[String(e.name).toLowerCase()];
+        html += `<div class="draw-row"><span class="draw-peg-num">${e.peg}</span><span class="draw-angler-name">${esc(e.name)}${uid ? `<span style="font-size:0.7rem;color:var(--text-faint);margin-left:0.4rem;">[${esc(uid)}]</span>` : ''}</span></div>`;
+      });
+      html += `</div>`;
+      if (reserves.length) {
+        html += `<p class="peg-section-label" style="color:#e07070;border-color:rgba(224,112,112,0.2);">Reserves</p><div class="draw-grid">`;
+        reserves.forEach(e => {
+          const uid = anglerUidMap[String(e.name).toLowerCase()];
+          html += `<div class="draw-row"><span class="draw-peg-num reserve">Reserve ${e.peg}</span><span class="draw-angler-name">${esc(e.name)}${uid ? `<span style="font-size:0.7rem;color:var(--text-faint);margin-left:0.4rem;">[${esc(uid)}]</span>` : ''}</span></div>`;
+        });
+        html += `</div>`;
+      }
+      body.innerHTML = html;
+    } catch(e) {
+      body.innerHTML = `<div class="draw-empty">Failed to load draw.</div>`;
+    }
+  }
+
+  // ── RESULTS ADMIN ────────────────────────────────────────────
+  let _resultsSections = {}; // section → [pegs]
+  let _resultsPegs     = []; // flat list of all pegs
+  let _resultsMeta     = {}; // {code, date, venue}
+
+  function openResultsAdmin(btn) {
+    _resultsMeta = { code: btn.dataset.code, date: btn.dataset.date, venue: btn.dataset.venue };
+    loadResultsAdmin();
+  }
+
+  function closeResultsAdmin() {
+    document.getElementById('resultsAdminOverlay').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  async function loadResultsAdmin() {
+    const overlay = document.getElementById('resultsAdminOverlay');
+    const header  = document.getElementById('resultsAdminHeader');
+    const body    = document.getElementById('resultsAdminBody');
+    const msg     = document.getElementById('resultsAdminMsg');
+    const nav     = document.getElementById('resultsAdminNav');
+    msg.className = 'form-msg'; msg.textContent = '';
+
+    const { code, date, venue } = _resultsMeta;
+
+    header.innerHTML = `
+      <p class="section-label" style="margin-bottom:0.2rem;">Match Results Admin</p>
+      <p class="draw-modal-title">${esc(code)} — ${esc(venue)}</p>
+      <p class="draw-modal-sub">${esc(date)}</p>`;
+    body.innerHTML = `<div class="cal-state"><div class="cal-spinner"></div><div>Loading data…</div></div>`;
+    nav.innerHTML  = '';
+    overlay.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    try {
+      const [setupRes, drawRes] = await Promise.all([
+        fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent('Match Setup!A2:E')}?key=${API_KEY}`),
+        fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent('Match Draw!A2:E')}?key=${API_KEY}`)
+      ]);
+      const [setupJson, drawJson] = await Promise.all([setupRes.json(), drawRes.json()]);
+
+      const setupRows = (setupJson.values || []).filter(r => String(r[0]).trim() === code);
+      const drawRows  = (drawJson.values  || []).filter(r => String(r[0]).trim() === code);
+
+      if (!setupRows.length) {
+        body.innerHTML = `<div class="cal-state error">⚠ Match Setup not found. Complete Steps 1–2 in Match Admin first.</div>`;
+        return;
+      }
+
+      // Build section → sorted pegs
+      _resultsSections = {};
+      setupRows.forEach(r => {
+        const sec = String(r[3]).trim();
+        const peg = parseInt(r[4]);
+        if (!_resultsSections[sec]) _resultsSections[sec] = [];
+        if (peg) _resultsSections[sec].push(peg);
+      });
+      Object.keys(_resultsSections).forEach(s => _resultsSections[s].sort((a,b) => a - b));
+      _resultsPegs = Object.values(_resultsSections).flat();
+
+      // Build peg → angler from draw
+      const pegToAngler = {};
+      drawRows.forEach(r => {
+        const angler = String(r[3]).trim();
+        const peg    = parseInt(r[4]);
+        if (peg && angler) pegToAngler[peg] = angler;
+      });
+
+      // Render table
+      const secs = Object.keys(_resultsSections).sort();
+      let html = '<div class="results-scroll"><table class="results-table"><thead>';
+      html += '<tr><th class="rt-pos-cell"></th><th>Peg</th><th class="rt-name-h">Angler</th>';
+      for (let n = 1; n <= 6; n++) html += `<th class="net-sep" colspan="2">Net ${n}</th>`;
+      html += '<th colspan="2">Total</th></tr>';
+      html += '<tr><th></th><th></th><th></th>';
+      for (let n = 0; n < 6; n++) html += '<th class="net-sep">lb</th><th>oz</th>';
+      html += '<th class="net-sep">lb</th><th>oz</th></tr></thead><tbody>';
+
+      secs.forEach(sec => {
+        html += `<tr class="rt-section-row"><td colspan="18">Section ${sec}</td></tr>`;
+        _resultsSections[sec].forEach(peg => {
+          const angler = pegToAngler[peg] || '—';
+          html += `<tr id="rrow_${peg}">
+            <td class="rt-pos-cell"><span class="rosette" id="rpos_${peg}"></span></td>
+            <td class="rt-peg-cell">${peg}</td>
+            <td class="rt-name-cell">${esc(angler)}</td>`;
+          for (let n = 1; n <= 6; n++) {
+            html += `<td class="net-sep"><input class="rt-input" type="number" min="0" id="r_${peg}_n${n}_lb" placeholder="0" oninput="updateResultTotal(${peg})"></td>`;
+            html += `<td><input class="rt-input" type="number" min="0" max="15" id="r_${peg}_n${n}_oz" placeholder="0" oninput="updateResultTotal(${peg})"></td>`;
+          }
+          html += `<td class="rt-total-lb net-sep" id="r_${peg}_tlb">—</td>`;
+          html += `<td class="rt-total-oz" id="r_${peg}_toz"></td>`;
+          html += '</tr>';
+        });
+      });
+
+      html += '</tbody></table></div>';
+      body.innerHTML = html;
+
+      nav.innerHTML = `
+        <button class="btn-nav accent" onclick="saveMatchResults()" id="saveResultsBtn" style="margin-left:auto;">Save Results</button>`;
+
+      // Load any previously saved weights
+      try {
+        const resultsRes  = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent('Match Results!A2:S')}?key=${API_KEY}`);
+        const resultsJson = await resultsRes.json();
+        const savedRows   = (resultsJson.values || []).filter(r => String(r[0]).trim() === code);
+        savedRows.forEach(r => {
+          const peg = parseInt(r[3]);
+          if (!peg) return;
+          for (let n = 0; n < 6; n++) {
+            const lb = document.getElementById(`r_${peg}_n${n+1}_lb`);
+            const oz = document.getElementById(`r_${peg}_n${n+1}_oz`);
+            if (lb) lb.value = r[4 + n*2] || '';
+            if (oz) oz.value = r[5 + n*2] || '';
+          }
+          updateResultTotal(peg);
+        });
+      } catch(e) {}
+
+    } catch(e) {
+      body.innerHTML = `<div class="cal-state error">⚠ Failed to load match data.</div>`;
+    }
+  }
+
+  function updateResultTotal(peg) {
+    let totalOz = 0;
+    for (let n = 1; n <= 6; n++) {
+      const lb = parseInt(document.getElementById(`r_${peg}_n${n}_lb`)?.value) || 0;
+      const oz = parseInt(document.getElementById(`r_${peg}_n${n}_oz`)?.value) || 0;
+      totalOz += lb * 16 + oz;
+    }
+    const tlbEl = document.getElementById(`r_${peg}_tlb`);
+    const tozEl = document.getElementById(`r_${peg}_toz`);
+    if (tlbEl) tlbEl.textContent = Math.floor(totalOz / 16) + 'lb';
+    if (tozEl) tozEl.textContent = (totalOz % 16) + 'oz';
+    sortAndRankResults();
+  }
+
+  function sortAndRankResults() {
+    const totals = _resultsPegs.map(peg => {
+      let oz = 0;
+      for (let n = 1; n <= 6; n++) {
+        oz += (parseInt(document.getElementById(`r_${peg}_n${n}_lb`)?.value) || 0) * 16;
+        oz += (parseInt(document.getElementById(`r_${peg}_n${n}_oz`)?.value) || 0);
+      }
+      return { peg, oz };
+    }).sort((a, b) => b.oz - a.oz);
+
+    let pos = 1;
+    totals.forEach((r, idx) => {
+      if (idx > 0 && r.oz < totals[idx - 1].oz) pos = idx + 1;
+      const el = document.getElementById(`rpos_${r.peg}`);
+      if (!el) return;
+      if (r.oz === 0) { el.textContent = ''; el.className = 'rosette'; return; }
+      el.textContent = pos;
+      el.className = pos === 1 ? 'rosette gold' : pos === 2 ? 'rosette silver' : pos === 3 ? 'rosette bronze' : 'rosette placed';
+    });
+  }
+
+  async function saveMatchResults() {
+    const btn = document.getElementById('saveResultsBtn');
+    const msg = document.getElementById('resultsAdminMsg');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    msg.className = 'form-msg'; msg.textContent = '';
+
+    const { code, date, venue } = _resultsMeta;
+    const results = [];
+
+    _resultsPegs.forEach(peg => {
+      const nets = [];
+      let totalOz = 0;
+      for (let n = 1; n <= 6; n++) {
+        const lb = parseInt(document.getElementById(`r_${peg}_n${n}_lb`)?.value) || 0;
+        const oz = parseInt(document.getElementById(`r_${peg}_n${n}_oz`)?.value) || 0;
+        nets.push({ lb, oz });
+        totalOz += lb * 16 + oz;
+      }
+      const posEl = document.getElementById(`rpos_${peg}`);
+      const position = posEl ? (parseInt(posEl.textContent) || null) : null;
+      results.push({ peg, nets, totalLb: Math.floor(totalOz / 16), totalOz: totalOz % 16, position });
+    });
+
+    try {
+      const result = await callAPI({ action: 'saveMatchResults', matchCode: code, date, venue, results });
+      if (result.success) {
+        msg.textContent = result.message || 'Results saved.';
+        msg.className = 'form-msg success';
+      } else {
+        msg.textContent = result.message || 'Error saving results.';
+        msg.className = 'form-msg error';
+      }
+    } catch(e) {
+      msg.textContent = 'Connection error — please try again.';
+      msg.className = 'form-msg error';
+    }
+    btn.disabled = false; btn.textContent = 'Save Results';
+  }
+
+  function closeDrawView() {
+    document.getElementById('drawViewOverlay').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+</script>
+</body>
+</html>
